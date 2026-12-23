@@ -9,6 +9,8 @@ const router = express.Router()
 //@post /api/url
 // req.body = {url: "httpa://longurl.com"}
 
+//POST http://localhost:3000/api/url
+
 router.post("/",async function (req, res) {
     const {url} = req.body
 
@@ -24,6 +26,7 @@ router.post("/",async function (req, res) {
         return res.status(400).json({ error: "URL is too long."})
     }
 
+    // Generate a 6 Character short code for the URL
     const code = generateCode()
 
     const newUrl = await urlModel.create({
@@ -55,6 +58,26 @@ router.get("/", async function (req, res) {
     })
 })
 
+
+//@Delete /api/url.:id
+router.delete("/:id", async function (req, res){
+
+    const { id } = req.params
+
+    const url = await urlModel.findById(id)
+
+    if(!url) {
+        return res.status(404).json({
+            message:"URL not found"
+        })
+    }
+
+    await urlModel.findByIdAndDelete(id)
+
+    return res.status(200).json({
+        messaga: "URL deleted successfully"
+    })
+})
 
 
 export default router
